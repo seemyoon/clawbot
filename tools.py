@@ -51,17 +51,20 @@ def web_search(query: str) -> str:
     try:
         results = tavily.invoke(query)
 
-        if not results:
-            return "No results found."
+        if not isinstance(results, dict):
+            return str(results)
 
-        if isinstance(results, str):
-            return results
+        items = results.get("results", [])
 
-        if isinstance(results, list):
-            lines = [f"- [{r.get('url', '')}] {r.get('content', '')}" for r in results]
+        if items:
+            lines = [
+                f"- [{r.get('url', '')}] {r.get('content', '')}"
+                for r in items
+            ]
             return "\n".join(lines)
 
-        return str(results)
+        answer = results.get("answer")
+        return answer if answer else "No results found."
 
     except Exception as exc:
         return f"Search failed: {exc}"
@@ -130,3 +133,7 @@ def todo_done(index: int) -> str:
 
 ALL_TOOLS = [web_search, todo_add, todo_list, todo_done]
 TOOL_MAP = {tool.name: tool for tool in ALL_TOOLS}
+
+if __name__ == "__main__":
+    result = web_search.invoke({"query": "sweet savory pancake recipes"})
+    print(result)
