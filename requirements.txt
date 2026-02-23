@@ -1,0 +1,9 @@
+chromadb
+langchain-chroma
+streamlit
+langchain
+langchain-ollama
+langchain-community
+langchain-core
+langchain_tavily
+dotenv
