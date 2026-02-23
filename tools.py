@@ -50,15 +50,21 @@ def web_search(query: str) -> str:
     """
     try:
         results = tavily.invoke(query)
+
         if not results:
             return "No results found."
 
-        lines = [f"- [{result['url']}] {result['content']}" for result in results]
+        if isinstance(results, str):
+            return results
 
-        return "\n".join(lines)
+        if isinstance(results, list):
+            lines = [f"- [{r.get('url', '')}] {r.get('content', '')}" for r in results]
+            return "\n".join(lines)
+
+        return str(results)
+
     except Exception as exc:
         return f"Search failed: {exc}"
-
 
 @tool
 def todo_add(task: str) -> str:
