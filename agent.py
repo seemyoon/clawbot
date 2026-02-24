@@ -16,7 +16,7 @@ from memory import VectorDB
 from tools import ALL_TOOLS, TOOL_MAP, load_todos
 
 
-class Agent():
+class Agent:
     def __init__(self, ollama_model: str = config.OLLAMA_MODEL):
         self.ollama_model = ollama_model
         self.vectorDB = VectorDB()
@@ -100,18 +100,23 @@ class Agent():
         })
         return fallback, monologue
 
-    @staticmethod
-    def should_save(text: str) -> tuple[bool, str]:
-        lower = text.lower()
-        for category, keywords in config.MEMORY_PATTERNS.items():
-            if any(kw in lower for kw in keywords):
-                return True, category
-        return False, ""
-
     def _maybe_save_memory(self, user_input: str, answer: str) -> None:
-        should, category = Agent.should_save(user_input + " " + answer)
-        if should:
-            self.vectorDB.save(f"User said: {user_input}\nAgent responded: {answer}", metadata={"source": "conversation", "category": category})
+        saved_categories = set()
+
+        for text, source in [(user_input, "user_input"), (answer, "answer")]:
+            lower = text.lower()
+
+            for category, keywords in config.MEMORY_PATTERNS.items():
+                if category in saved_categories:
+                    continue
+
+                if any(keyword in lower for keyword in keywords):
+                    self.vectorDB.save(
+                    f"User said: {user_input}\nAgent responded: {answer}",
+                    metadata={"source": source, "category": category}
+                )
+                saved_categories.add(category)
+
 
 
     def check_proactive_todos(self) -> str | None:

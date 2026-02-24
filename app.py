@@ -191,7 +191,6 @@ with tab_debug:
                 with st.expander(f"{icon} [{i + 1}] {m['role'].upper()}", expanded=(i == len(msgs) - 1)):
                     st.text(m["content"])
 
-    # ── Long-Term Storage ─────────────────────────────────────────────────────
     with sub_lt:
         st.subheader("Vector Database (ChromaDB)")
         st.caption("Everything the agent has decided to remember from past conversations.")
@@ -226,7 +225,6 @@ with tab_debug:
                 else:
                     st.warning("No relevant memories found.")
 
-    # ── Internal Monologue ────────────────────────────────────────────────────
     with sub_mono:
         st.subheader("Agent's Last Reasoning Trace")
         st.caption("Step-by-step Thought → Tool → Observation → Answer loop.")
